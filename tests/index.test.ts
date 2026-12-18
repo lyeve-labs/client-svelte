@@ -3,6 +3,7 @@ import {
   createCmsClient,
   createAsyncStore,
   createAuthStore,
+  createMutation,
   type SvelteCmsConfig,
   type AsyncStore,
   type AuthStore,
@@ -104,6 +105,74 @@ describe("createAsyncStore", () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: true });
     createAsyncStore(fetcher, client);
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledWith(client));
+  });
+});
+
+describe("response state", () => {
+  const client = createCmsClient({});
+
+  function deferred<T>() {
+    let resolve!: (v: T) => void;
+    const promise = new Promise<T>((r) => (resolve = r));
+    return { promise, resolve };
+  }
+
+  it("keeps the newer answer when a refetch's first answer arrives last", async () => {
+    const answers = [deferred<string>(), deferred<string>()];
+    let call = 0;
+    const store = createAsyncStore(() => answers[call++].promise, client);
+    store.refetch();
+
+    answers[1].resolve("second");
+    await answers[1].promise;
+    await Promise.resolve();
+    expect(store.data).toBe("second");
+    expect(store.loading).toBe(false);
+
+    answers[0].resolve("first");
+    await answers[0].promise;
+    await Promise.resolve();
+    expect(store.data).toBe("second");
+    expect(store.loading).toBe(false);
+  });
+
+  it("drops an older fetch's late failure", async () => {
+    let call = 0;
+    let rejectFirst!: (e: Error) => void;
+    const store = createAsyncStore(
+      () =>
+        call++ === 0
+          ? new Promise<string>((_r, reject) => (rejectFirst = reject))
+          : Promise.resolve("second"),
+      client,
+    );
+    store.refetch();
+    await new Promise((r) => setTimeout(r, 0));
+
+    rejectFirst(new Error("late"));
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(store.data).toBe("second");
+    expect(store.error).toBeNull();
+  });
+
+  it("hands back the answer itself, not a proxy of it", async () => {
+    const answer = { items: [{ id: "1", tags: ["a"] }] };
+    const store = createAsyncStore(() => Promise.resolve(answer), client);
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(store.data).toBe(answer);
+    expect(store.data!.items[0]).toBe(answer.items[0]);
+  });
+
+  it("hands back a mutation's answer itself, not a proxy of it", async () => {
+    const answer = { item: { id: "1", tags: ["a"] } };
+    const mutation = createMutation(() => Promise.resolve(answer), client);
+
+    await mutation.run(undefined);
+
+    expect(mutation.data).toBe(answer);
+    expect(mutation.data!.item).toBe(answer.item);
   });
 });
 

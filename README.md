@@ -162,7 +162,11 @@ function createAsyncStore<T>(
 };
 ```
 
-All fields are reactive (`$state` rune).
+All fields are reactive (`$state` rune). `data` is replaced on each answer and
+is not deeply reactive: the store hands back the object the fetcher returned,
+with no proxy, so a change made inside it does not update the markup. Call
+`refetch` to show new data. When fetches overlap, only the
+newest one sets the state, so an older answer that arrives late is dropped.
 
 ### createMutation(mutator, client)
 
@@ -179,7 +183,8 @@ function createMutation<T, V>(
 ```
 
 The mutation does not fire until `run` is called. `run` rethrows the error
-after recording it in `error`.
+after recording it in `error`. As with `createAsyncStore`, `data` is replaced
+on each answer and is not deeply reactive.
 
 ### createAuthStore(client)
 

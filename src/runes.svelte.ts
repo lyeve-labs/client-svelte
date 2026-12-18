@@ -50,6 +50,11 @@ export interface AsyncStore<T> {
  * Fires the fetcher immediately and exposes reactive loading/data/error
  * getters that Svelte components can read directly in markup.
  *
+ * `data` is replaced on each answer, never proxied, so a long list costs no
+ * proxy per row and a change made in place does not update the markup. Only
+ * the newest fetch sets the state, so an older answer that arrives late is
+ * dropped.
+ *
  * @example
  * ```svelte
  * <script lang="ts">
@@ -62,19 +67,24 @@ export function createAsyncStore<T>(
   fetcher: (client: HttpClient) => Promise<T>,
   client: HttpClient,
 ): AsyncStore<T> {
-  let data = $state<T | null>(null);
+  let data = $state.raw<T | null>(null);
   let error = $state<Error | null>(null);
   let loading = $state(true);
+  let latest = 0;
 
   async function fetch() {
+    const call = ++latest;
     loading = true;
     try {
-      data = await fetcher(client);
+      const result = await fetcher(client);
+      if (call !== latest) return;
+      data = result;
       error = null;
     } catch (e) {
+      if (call !== latest) return;
       error = e as Error;
     } finally {
-      loading = false;
+      if (call === latest) loading = false;
     }
   }
 
@@ -99,6 +109,8 @@ export function createAsyncStore<T>(
  * Returns data/error/loading state and a run function that triggers the
  * mutation. Unlike createAsyncStore, the mutation does not fire immediately.
  *
+ * `data` is replaced on each answer, never proxied.
+ *
  * @example
  * ```svelte
  * <script lang="ts">
@@ -116,7 +128,7 @@ export function createMutation<T, V>(
   mutator: (client: HttpClient, vars: V) => Promise<T>,
   client: HttpClient,
 ) {
-  let data = $state<T | null>(null);
+  let data = $state.raw<T | null>(null);
   let error = $state<Error | null>(null);
   let loading = $state(false);
 
