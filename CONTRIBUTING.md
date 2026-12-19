@@ -23,7 +23,7 @@ package still supports Node 24 or newer, installed with any package manager.
 src/
   index.ts           # public API (re-exports)
   index.svelte.ts    # Svelte 5 entry point
-  runes.ts           # createAsyncStore, createAuthStore
+  runes.svelte.ts    # createCmsClient, createAsyncStore, createMutation, createAuthStore
   ambient.d.ts       # type declarations
 tests/               # vitest test suite
 ```
@@ -51,7 +51,8 @@ CI runs the same set on every PR.
 
 ## Branches
 
-Two permanent branches, both merge-only:
+Two permanent branches. Both take merge commits only, never a squash or rebase
+merge:
 
 - **`dev`** is integration and always deployable to staging. Every change starts
   here: branch off `dev`, open a PR back into `dev`.
@@ -73,14 +74,18 @@ We use Conventional Commits:
 - `chore: bump dependencies`
 - `docs: update README example`
 
-One logical change per commit. Squash before merging if a PR has noise.
+One logical change per commit. Tidy a noisy branch into clean commits before
+review, because the pull request lands as a merge commit.
 
 ## Releases
 
-Releases are cut from `main` after the changelog section is moved out of
-`[Unreleased]` and the version is bumped in `package.json`. Tag the commit
-`v<version>` and push. CI handles the npm publish.
+Maintainers cut releases. A release moves the `[Unreleased]` changelog section
+under the new version and bumps `package.json` in the same commit. It reaches
+`main` through a release pull request cut from `dev`, and the merge on `main`
+is tagged `v<version>`. `pnpm build` fails when the changelog and `package.json`
+name different versions. The package is published to npm from the tag by hand,
+because CI only checks.
 
 ## Questions
 
-Open an issue with the `question` label, or reach out in the LyEve Discord.
+Open an issue with the feature request form and say what you tried.
