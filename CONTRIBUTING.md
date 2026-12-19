@@ -11,7 +11,7 @@ pnpm test         # verify everything works
 
 You'll need:
 
-- **Node 26.15.1**, the version `mise.toml` pins and CI runs
+- **Node 26.15.1**, the version `mise.toml` pins and the CI workflow names
 - **pnpm 11.25.0** (the `packageManager` field pins it)
 
 pnpm is the only package manager for working on this repository. The published
@@ -34,7 +34,7 @@ tests/               # vitest test suite
 - **Svelte 5 only.** Use runes (`$state`, `$derived`). No `writable()`, no `$:`.
 - One export entry point via `src/index.ts`. Don't deep-import internals.
 - Tests live in `tests/`, named `*.test.ts`.
-- Run `pnpm format` before committing. CI checks formatting.
+- Run `pnpm format` before committing. `pnpm format:check` fails otherwise.
 
 ## Verifying changes
 
@@ -47,7 +47,8 @@ pnpm format:check   # prettier
 pnpm build          # ensure tsup + publint pass
 ```
 
-CI runs the same set on every PR.
+The CI workflow names the same set, but Actions is turned off for this
+repository, so a pull request shows no checks. Run them yourself before review.
 
 ## Branches
 
@@ -84,7 +85,7 @@ under the new version and bumps `package.json` in the same commit. It reaches
 `main` through a release pull request cut from `dev`, and the merge on `main`
 is tagged `v<version>`. `pnpm build` fails when the changelog and `package.json`
 name different versions. The package is published to npm from the tag by hand,
-because CI only checks.
+because the CI workflow has no publish step.
 
 ## Questions
 
