@@ -86,7 +86,9 @@ ship separately. Leave it out if you pass a fetcher of your own.
 2. On sign-in, post the email and password to `/api/admin/auth/login`. The
    answer carries `user` and `token`. Pass both to `auth.setUser`.
 3. On app start, call `auth.load()`. It restores the user from the session
-   cookie, so a returning visitor reads as signed in.
+   cookie, so a returning visitor reads as signed in. The client sends no
+   credentials option, so the browser sends that cookie only when the page and
+   the API share an origin.
 4. On sign-out, call `auth.clear()`. It forgets the user on the page only.
    Post to `/api/admin/auth/logout` first to end the session on the server. A
    request signed in by the session cookie alone also sends the sign-in
@@ -205,7 +207,7 @@ from a cookie is authenticated even though the page holds no token.
 pnpm install            # install dependencies
 pnpm test               # run unit tests
 pnpm check              # type-check
-pnpm build              # version check, tsup, publint -> dist/
+pnpm build              # version check, tsup, publint, dist import check -> dist/
 ```
 
 ## Project layout
