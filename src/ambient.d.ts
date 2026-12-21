@@ -17,6 +17,16 @@
  */
 declare function $state<T>(initial: T): T;
 
+declare namespace $state {
+  /**
+   * Declares a state variable that is not deeply reactive. Only a new value
+   * assigned to it updates, and the value itself is never proxied.
+   * @template T - The type of the state value.
+   * @param initial - The initial value.
+   */
+  function raw<T>(initial: T): T;
+}
+
 /**
  * Declares a derived value that updates when its dependencies change.
  * @template T - The type of the derived value.
