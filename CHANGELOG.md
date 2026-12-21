@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `createAsyncStore` and `createMutation` keep `data` as the object the server answered with, replaced on each answer and no longer deeply reactive. A long list no longer pays a proxy per row. A change made inside `data` no longer updates the markup, so refetch or run the mutation again instead.
+- **Breaking:** `createAsyncStore` and `createMutation` keep `data` as the object the server answered with, replaced on each answer and no longer deeply reactive. A long list no longer pays a proxy per row. A change made inside `data` no longer updates the markup, so refetch or run the mutation again instead.
 
 ### Fixed
 
